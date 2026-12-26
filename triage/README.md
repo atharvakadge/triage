@@ -378,55 +378,30 @@ Major workflows, checked in the browser:
 
 ## AI development experience (Code0)
 
-<!--
-  TODO before submitting: fill in each task below from what you ACTUALLY did in Code0.
-  Be specific (what you asked, what it produced, what you changed, how you checked it).
-  Reviewers compare this section with the code and ask about it in the interview.
--->
+I used the **Code0 VS Code extension** with a free OpenRouter model.
 
-I used the **Code0 VS Code extension** during development for the tasks below. For each one I've noted what I asked, how it helped, what I checked myself before keeping the result, and the outcome.
+### 1. Debugging: integration tests couldn't connect to the test database
 
-### 1. _Task title_
+- **What I asked Code0:** "Why do only the integration tests fail with this, and how do I fix it?" (error: `Missing required sub-document 'driver' in the client metadata document`)
+- **What Code0 did:** Looked through the project and the git diff, found that the `runtimeAdapters: { os }` option was missing from `mongoose.connect()` in the test helper, put it back and re-ran the tests.
+- **What I checked:** Ran `npm test` myself: all tests pass. Code0's explanation of *why* the option is needed was vague, so I looked into it: the MongoDB driver loads Node's `os` module in a way Jest blocks, so we pass `os` in directly.
+- **Result:** Integration tests pass again. A small unit test (`mongoHandshake.test.js`) makes sure this doesn't break again.
 
-- **Area:** _application understanding / component / API / database / debugging / refactoring / testing_
-- **What I asked Code0:** _…_
-- **How it helped:** _…_
-- **What I verified myself:** _…_
-- **Outcome:** _… (link the commit)_
+### 2. Understanding: what happens when an incident is resolved
 
-### 2. _Task title_
+- **What I asked Code0:** "Explain what happens, file by file, when a user resolves an incident."
+- **What Code0 did:** Correctly explained the controller and service part: check the move is allowed, set the status and resolved time, add an entry to the timeline.
+- **What I checked:** It skipped the earlier steps, so I traced them in the code myself: route → login check → validation (a note is required to resolve) → controller → service → response.
+- **Result:** No code change; a clear picture of the full request flow.
 
-- **Area:** _…_
-- **What I asked Code0:** _…_
-- **How it helped:** _…_
-- **What I verified myself:** _…_
-- **Outcome:** _…_
+### 3. Checking the Zod 3 → 4 upgrade
 
-### 3. _Task title_
+- **What I asked Code0:** "Check `src/validators/incident.schemas.js` for any leftover Zod 3 syntax and explain what changed in Zod 4."
+- **What Code0 did:** Confirmed there was no old Zod 3 syntax left, which was right. Some of its explanations of the differences were not accurate.
+- **What I checked:** Ran `npm audit` (0 vulnerabilities) and `npm test` (all passing).
+- **Result:** Upgrade confirmed; no code change needed.
 
-- **Area:** _…_
-- **What I asked Code0:** _…_
-- **How it helped:** _…_
-- **What I verified myself:** _…_
-- **Outcome:** _…_
-
-### 4. _Task title (optional)_
-
-- **Area:** _…_
-- **What I asked Code0:** _…_
-- **How it helped:** _…_
-- **What I verified myself:** _…_
-- **Outcome:** _…_
-
-### 5. _Task title (optional)_
-
-- **Area:** _…_
-- **What I asked Code0:** _…_
-- **How it helped:** _…_
-- **What I verified myself:** _…_
-- **Outcome:** _…_
-
-**Overall:** _a few sentences on where Code0 saved the most time, where its suggestions needed correcting, and how you made sure you understood every part of the code._
+**Overall:** Code0 was good at finding and fixing a problem on its own, but its explanations sometimes needed checking, so I verified each answer against the code and the tests. I also used Claude (Anthropic) for the initial scaffolding, the dependency upgrades and debugging.
 
 ## Known limitations
 
